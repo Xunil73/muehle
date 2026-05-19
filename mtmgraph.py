@@ -20,10 +20,6 @@ for ele in output.splitlines():
 x = [datetime.strptime(d, "%Y-%m-%d %H:%M:%S") for d, y in daten]
 y = [y for d, y in daten]
 
-#debug
-for i, ele in enumerate(x):
-  print(ele, y[i])
-
 fig, ax = plt.subplots(figsize=(12, 5))
 
 # Gitter einschalten
@@ -36,9 +32,10 @@ ax.grid(True,
 # Plot
 ax.plot(x, y, marker=".")
 
-# wir setzen die Y-Achse
+# wir setzen die Y-Achse automatisch nach dem min und max-Wert von deltatime
 ax.set_ylim(min(y)-1, max(y)+1)
-ax.set_yticks([-30,-25,-20,-15,-10,-5,0,5,10,15,20])
+yticks=[ i for i in range(int(min(y))-5, int(max(y))+5) if i % 5 == 0 ]
+ax.set_yticks(yticks)
 
 # ---------------------------------------------------
 # Alle Tage zwischen min und max erzeugen
