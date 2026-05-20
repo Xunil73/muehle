@@ -124,14 +124,32 @@ if [ $showit -eq 0 ] && [ $rawformat -eq 0 ]; then
 fi
 
 if [ $rawformat -eq 1 ]; then
-  sqlite3 $db_file_name ".mode list" ".separator \" \"" "WITH gesamt AS (SELECT printf ('%5s', ROW_NUMBER() OVER(ORDER BY date, time)) AS num,\
-                                          printf ('%15s', date) AS tag,\
-                                          printf ('%12s', time) AS lt,\
-                                          printf ('%8.1f', timedelta) AS lt_delta\
-                                      FROM muehle) \
-                                      SELECT num, tag, lt, lt_delta,\
-                                          printf ('%8.1f', lt_delta - LAG(lt_delta) OVER()) AS aenderung\
-                                      FROM gesamt ORDER BY num ASC;"
+  sqlite3 $db_file_name ".mode list" ".separator \" \"" "
+  WITH gesamt AS (
+      SELECT
+          ROW_NUMBER() OVER(ORDER BY date, time) AS rn,
+          printf('%5s', ROW_NUMBER() OVER(ORDER BY date, time)) AS num,
+          printf('%15s', date) AS tag,
+          printf('%12s', time) AS lt,
+          timedelta AS lt_delta
+      FROM muehle
+  ),
+  last30 AS (
+      SELECT *
+      FROM gesamt
+      ORDER BY rn DESC
+      LIMIT 30
+  )
+  SELECT
+      num,
+      tag,
+      lt,
+      printf('%8.1f', lt_delta) AS lt_delta,
+      printf('%8.1f',
+          lt_delta - LAG(lt_delta) OVER(ORDER BY rn)
+      ) AS aenderung
+  FROM last30
+  ORDER BY rn ASC;"
 fi 
 
 # wir loeschen Eintraege korrekt nach ROW_NUMBER
