@@ -80,7 +80,7 @@ fi
 # Doppelpunkt-Aufruf erfolgt. Nicht schoen aber zweckmaessig...
 if [ $saveit -eq 1 ] && [ $rawformat -eq 0 ]; then  
   sqlite3 $db_file_name "INSERT OR IGNORE INTO muehle (date, time, timedelta) \
-                   VALUES (\"$datenow\",\"$tmenow\", \"$gang\");"
+                   VALUES ('$datenow','$tmenow', '$gang');"
 fi
 
 # Ausgabe formatiert, Floatwerte auf eine Stelle nach dem Komma begrenzt,
